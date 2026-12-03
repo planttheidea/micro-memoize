@@ -223,9 +223,13 @@ export class Cache<Fn extends (...args: any[]) => any> {
         node.v = this.w(node);
       }
 
-      node !== this.h && this.u(node, reason, false);
+      if (node !== this.h) {
+        this.u(node, reason, false);
+      } else if (this.o) {
+        this.o.n('update', node, reason);
+      }
     } else {
-      node = this.n(normalizedKey, value);
+      node = this.n(normalizedKey, value, reason);
     }
   }
 
