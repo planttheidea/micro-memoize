@@ -1199,6 +1199,54 @@ describe('cache mutation methods', () => {
     expect(fn).not.toHaveBeenCalled();
   });
 
+  test('should pass the reason when adding values to cache', () => {
+    const memoized = memoize((one: string, two: string) => one + two, { maxSize: 2 });
+    const onAddSpy = vi.fn();
+
+    memoized.cache.on('add', onAddSpy);
+
+    memoized.cache.set(['foo', 'bar'], 'foobar');
+    memoized.cache.set(['bar', 'baz'], 'barbaz', 'preload');
+
+    expect(onAddSpy).toHaveBeenCalledTimes(2);
+    expect(onAddSpy.mock.calls[0]![0]).toMatchObject({ key: ['foo', 'bar'], reason: 'explicit set', type: 'add' });
+    expect(onAddSpy.mock.calls[1]![0]).toMatchObject({ key: ['bar', 'baz'], reason: 'preload', type: 'add' });
+  });
+
+  test('should notify once when updating values in cache', () => {
+    const memoized = memoize((one: string, two: string) => one + two, { maxSize: 2 });
+    const onUpdateSpy = vi.fn();
+
+    memoized('foo', 'bar');
+    memoized('bar', 'baz');
+
+    memoized.cache.on('update', onUpdateSpy);
+
+    // Most recent entry, so the cache is not reordered.
+    memoized.cache.set(['bar', 'baz'], 'OVERRIDE');
+
+    expect(onUpdateSpy).toHaveBeenCalledTimes(1);
+    expect(onUpdateSpy.mock.calls[0]![0]).toMatchObject({
+      key: ['bar', 'baz'],
+      reason: 'explicit set',
+      type: 'update',
+      value: 'OVERRIDE',
+    });
+
+    onUpdateSpy.mockClear();
+
+    // Same value on the most recent entry, so nothing changed.
+    memoized.cache.set(['bar', 'baz'], 'OVERRIDE');
+
+    expect(onUpdateSpy).not.toHaveBeenCalled();
+
+    // Older entry, so the cache is reordered.
+    memoized.cache.set(['foo', 'bar'], 'OVERRIDE');
+
+    expect(onUpdateSpy).toHaveBeenCalledTimes(1);
+    expect(onUpdateSpy.mock.calls[0]![0]).toMatchObject({ key: ['foo', 'bar'], reason: 'explicit set' });
+  });
+
   test('allows deleting values in cache', () => {
     const fn = vi.fn((one: string, two: string) => one + two);
     const memoized = memoize(fn);

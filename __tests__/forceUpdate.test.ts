@@ -145,6 +145,28 @@ describe('success', () => {
     expect(memoized({ force: true })).toBe(2);
     expect(memoized()).toBe(2);
   });
+
+  test('will notify of the update with the default cache size', () => {
+    const memoized = memoize(method, {
+      forceUpdate: (args) => args[1].number % 2 === 0,
+    });
+    const onUpdateSpy = vi.fn();
+
+    memoized.cache.on('update', onUpdateSpy);
+
+    const mutated = { number: 5 };
+
+    memoized(6, mutated);
+
+    expect(onUpdateSpy).not.toHaveBeenCalled();
+
+    mutated.number = 10;
+
+    memoized(6, mutated);
+
+    expect(onUpdateSpy).toHaveBeenCalledTimes(1);
+    expect(onUpdateSpy.mock.calls[0]![0]).toMatchObject({ key: [6, mutated], reason: 'forced', value: 16 });
+  });
 });
 
 describe('fail', () => {
