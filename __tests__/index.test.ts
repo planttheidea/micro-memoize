@@ -1235,6 +1235,11 @@ describe('cache mutation methods', () => {
 
     onUpdateSpy.mockClear();
 
+    // Same value on the most recent entry, so nothing changed.
+    memoized.cache.set(['bar', 'baz'], 'OVERRIDE');
+
+    expect(onUpdateSpy).not.toHaveBeenCalled();
+
     // Older entry, so the cache is reordered.
     memoized.cache.set(['foo', 'bar'], 'OVERRIDE');
 

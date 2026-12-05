@@ -215,17 +215,19 @@ export class Cache<Fn extends (...args: any[]) => any> {
     let node = this.g(normalizedKey);
 
     if (node) {
-      const prevValue = node.v;
+      const changed = value !== node.v;
 
-      node.v = value;
+      if (changed) {
+        node.v = value;
 
-      if (this.p && value !== prevValue) {
-        node.v = this.w(node);
+        if (this.p) {
+          node.v = this.w(node);
+        }
       }
 
       if (node !== this.h) {
         this.u(node, reason, false);
-      } else if (this.o) {
+      } else if (changed && this.o) {
         this.o.n('update', node, reason);
       }
     } else {
