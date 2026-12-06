@@ -215,7 +215,7 @@ export class Cache<Fn extends (...args: any[]) => any> {
     let node = this.g(normalizedKey);
 
     if (node) {
-      const changed = value !== node.v;
+      const changed = !Object.is(value, node.v);
 
       if (changed) {
         node.v = value;
