@@ -1,5 +1,14 @@
 # micro-memoize CHANGELOG
 
+## 5.2.4
+
+- [#174](https://github.com/planttheidea/micro-memoize/pull/174) - Emit `cache.set()` events with their reason, and emit
+  `update` when the value of the most recent entry changes (including `forceUpdate` refreshes with the default
+  `maxSize`) (thanks [@youdie006](https://github.com/youdie006))
+- [#176](https://github.com/planttheidea/micro-memoize/pull/176) - Use SameValue equality (`Object.is`) when determining
+  whether `cache.set()` changed the value of an existing entry, so repeatedly setting `NaN` no longer emits `update`,
+  and replacing `0` with `-0` does
+
 ## 5.2.3
 
 - [#172](https://github.com/planttheidea/micro-memoize/pull/172) - Keep a replacement stats profile registered when a

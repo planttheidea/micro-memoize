@@ -1247,6 +1247,32 @@ describe('cache mutation methods', () => {
     expect(onUpdateSpy.mock.calls[0]![0]).toMatchObject({ key: ['foo', 'bar'], reason: 'explicit set' });
   });
 
+  test('should use SameValue equality to determine whether the value changed', () => {
+    const memoized = memoize((value: number) => value, { maxSize: 2 });
+    const onUpdateSpy = vi.fn();
+
+    memoized(NaN);
+    memoized(0);
+
+    memoized.cache.on('update', onUpdateSpy);
+
+    // `0` and `-0` are different values, even though `0 === -0`.
+    memoized.cache.set([0], -0);
+
+    expect(onUpdateSpy).toHaveBeenCalledTimes(1);
+    expect(Object.is(memoized.cache.get([0]), -0)).toBe(true);
+
+    onUpdateSpy.mockClear();
+
+    memoized.cache.set([NaN], NaN);
+    onUpdateSpy.mockClear();
+
+    // `NaN` is the same value as `NaN`, even though `NaN !== NaN`.
+    memoized.cache.set([NaN], NaN);
+
+    expect(onUpdateSpy).not.toHaveBeenCalled();
+  });
+
   test('allows deleting values in cache', () => {
     const fn = vi.fn((one: string, two: string) => one + two);
     const memoized = memoize(fn);
